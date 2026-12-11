@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#167a58">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Meu Tratamento">
+<link rel="manifest" href="manifest.webmanifest">
+<title>O meu tratamento</title>
+<style>
+:root{color-scheme:light;--green:#167a58;--green2:#e7f4ed;--bg:#f4f6f5;--card:#fff;--ink:#17211c;--muted:#68756e;--line:#e2e8e4}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:560px;margin:auto;padding:20px 16px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:6px 0 18px}
+h1{font-size:25px;margin:0 0 4px}h2{font-size:17px;margin:0 0 12px}.muted,small{color:var(--muted)}
+.pill{font-size:12px;font-weight:700;background:var(--green2);color:var(--green);padding:7px 10px;border-radius:20px;white-space:nowrap}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 2px 8px #17211c08}
+.progressline{height:11px;background:#e8eeea;border-radius:99px;overflow:hidden}.bar{height:100%;background:var(--green);width:0;transition:width .2s}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px}.big{font-size:30px;font-weight:750;color:var(--green)}
+input[type=range]{width:100%;accent-color:var(--green);margin:14px 0}
+.task{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--line);line-height:1.35}.task:last-child{border:0}
+input[type=checkbox]{width:21px;height:21px;accent-color:var(--green);flex:none}
+.section-title{display:flex;align-items:center;gap:9px;margin-bottom:8px;font-weight:750}
+.note{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical}
+button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:700;background:var(--green);color:white;cursor:pointer;flex:1}
+button.secondary{background:#edf1ee;color:var(--ink)}button:disabled{opacity:.35;cursor:not-allowed}
+.nav{display:flex;gap:10px;margin-top:16px}
+.notice{font-size:13px;line-height:1.45;background:#fff8e8;border:1px solid #f0dfb8;padding:12px;border-radius:12px;color:#604b20}
+small{font-size:12px;line-height:1.45;display:block}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>O meu tratamento</h1><div class="muted">9 dezembro 2026 – 2 janeiro 2027</div></div><span class="pill">Tracker pessoal</span></header>
+<section class="card">
+ <div class="row"><strong>Progresso do tratamento</strong><span id="percent" class="big">4%</span></div>
+ <div class="progressline" style="margin:10px 0"><div id="bar" class="bar"></div></div>
+ <div class="row"><small id="daycount">Dia 1 de 25</small><small id="dateLabel">9 dez.</small></div>
+ <input id="day" type="range" min="1" max="25" value="1" aria-label="Dia do tratamento">
+ <div class="row"><strong id="phaseTitle">Flucloxacilina 500 mg</strong><span id="phasePill" class="pill">Fase 1</span></div>
+ <p class="muted" id="phaseDesc" style="margin:8px 0 0">1 cápsula de 6 em 6 horas.</p>
+</section>
+<section class="card">
+ <h2 id="doseHeading">Medicação</h2><div id="doses"></div>
+ <div id="phaseNote" class="notice hidden" style="margin-top:10px"></div>
+</section>
+<section class="card">
+ <div class="section-title">☀️ Rotina da manhã</div><div id="morning"></div>
+</section>
+<section class="card">
+ <div class="section-title">🌙 Rotina da noite</div><div id="evening"></div>
+ <div class="notice" style="margin-top:12px"><strong id="creamName">Pevaryl</strong><br><span id="creamDesc">Noites ímpares: Pevaryl. Alternar com mupirocina. Nunca aplicar ambos na mesma noite.</span></div>
+</section>
+<section class="card">
+ <div class="row"><strong>Progresso do dia</strong><strong id="dailyCount">0/9 · 0%</strong></div>
+ <div class="progressline" style="margin:10px 0"><div id="dailyBar" class="bar"></div></div>
+ <label for="notes"><strong>Notas e evolução</strong></label>
+ <textarea id="notes" class="note" placeholder="Regista a evolução das lesões, vermelhidão, secreção ou dúvidas..." style="margin-top:10px"></textarea>
+ <div class="nav"><button class="secondary" id="prev">‹ Anterior</button><button id="next">Seguinte ›</button></div>
+</section>
+<p class="muted"><small>Os registos ficam guardados neste dispositivo/navegador. Esta aplicação não envia notificações nem substitui a prescrição médica. Confirma com a dermatologista ou farmacêutico a data de início do itraconazol.</small></p>
+</main>
+<script>
+const STORAGE='meu-tratamento-pele-v1';
+const dates=['9 dez.','10 dez.','11 dez.','12 dez.','13 dez.','14 dez.','15 dez.','16 dez.','17 dez.','18 dez.','19 dez.','20 dez.','21 dez.','22 dez.','23 dez.','24 dez.','25 dez.','26 dez.','27 dez.','28 dez.','29 dez.','30 dez.','31 dez.','1 jan.','2 jan.'];
+const morning=[['wash-am','Lavar o rosto'],['betadine','Desinfetar as lesões com Betadine'],['akne','Aplicar Akne-Mycin']];
+let state={day:3,checks:{'1|18:00':true,'2|00:00':true,'2|06:00':true,'2|12:00':true,'2|18:00':true,'3|00:00':true},notes:{}};
+try{const saved=JSON.parse(localStorage.getItem(STORAGE));if(saved)state={...state,...saved,checks:{...state.checks,...(saved.checks||{})},notes:{...(saved.notes||{})}}}catch(e){}
+const $=id=>document.getElementById(id);
+function save(){localStorage.setItem(STORAGE,JSON.stringify(state))}
+function key(k){return state.day+'|'+k}
+function check(label,k){return `<label class="task"><input type="checkbox" data-key="${key(k)}" ${state.checks[key(k)]?'checked':''}><span>${label}</span></label>`}
+function render(){
+ const d=state.day, ab=d<=11, cream=d%2?'Pevaryl':'Mupirocina';
+ $('day').value=d;$('daycount').textContent=`Dia ${d} de 25`;$('dateLabel').textContent=dates[d-1];
+ const pct=Math.round(d/25*100);$('percent').textContent=pct+'%';$('bar').style.width=pct+'%';
+ $('phaseTitle').textContent=ab?'Flucloxacilina 500 mg':'Itraconazol 100 mg';$('phasePill').textContent=ab?'Fase 1':'Fase 2';
+ $('phaseDesc').textContent=ab?'1 cápsula de 6 em 6 horas.':'1 cápsula ao almoço e 1 ao jantar, conforme prescrição.';
+ let times=ab?(d===1?['18:00']:d===11?['00:00','06:00','12:00']:['00:00','06:00','12:00','18:00']):['13:30','21:30'];
+ $('doseHeading').textContent=ab?'Tomas de flucloxacilina':'Tomas de itraconazol';
+ $('doses').innerHTML=times.map(t=>check(`${t} — ${ab?'Flucloxacilina':'Itraconazol'}`,t)).join('');
+ $('phaseNote').classList.toggle('hidden',d!==11&&d!==12);
+ $('phaseNote').textContent=d===11?'Último dia previsto da flucloxacilina: última toma calculada às 12:00 de 19 de dezembro. Confirma a transição com o profissional de saúde.':'Início provisório do itraconazol em 20 de dezembro. Confirma a data de início com a dermatologista ou farmacêutico.';
+ $('morning').innerHTML=morning.map(([k,l])=>check(l,k)).join('');
+ $('evening').innerHTML=[['wash-pm','Lavar o rosto'],['cream','Aplicar '+cream]].map(([k,l])=>check(l,k)).join('');
+ $('creamName').textContent=cream;$('creamDesc').textContent=d%2?'Noite ímpar: Pevaryl. Alternar com mupirocina. Nunca aplicar ambos na mesma noite.':'Noite par: mupirocina. Alternar com Pevaryl. Nunca aplicar ambos na mesma noite.';
+ $('notes').value=state.notes[d]||'';
+ document.querySelectorAll('input[type=checkbox][data-key]').forEach(el=>el.addEventListener('change',()=>{state.checks[el.dataset.key]=el.checked;save();updateDaily()}));
+ updateDaily();$('prev').disabled=d===1;$('next').disabled=d===25;
+}
+function updateDaily(){
+ const d=state.day,ab=d<=11,ts=ab?(d===1?['18:00']:d===11?['00:00','06:00','12:00']:['00:00','06:00','12:00','18:00']):['13:30','21:30'];
+ const keys=[...ts,'wash-am','betadine','akne','wash-pm','cream'].map(key),done=keys.filter(k=>state.checks[k]).length,p=Math.round(done/keys.length*100);
+ $('dailyCount').textContent=`${done}/${keys.length} · ${p}%`;$('dailyBar').style.width=p+'%';
+}
+$('day').addEventListener('input',e=>{state.day=+e.target.value;save();render()});
+$('prev').addEventListener('click',()=>{state.day=Math.max(1,state.day-1);save();render()});
+$('next').addEventListener('click',()=>{state.day=Math.min(25,state.day+1);save();render()});
+$('notes').addEventListener('input',e=>{state.notes[state.day]=e.target.value;save()});
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+render();
+</script>
+</body></html>
